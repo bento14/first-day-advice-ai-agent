@@ -1,0 +1,11 @@
+# First Day Advice for a Brand-New AI Agent
+
+Make.fun entry for **"First Day Advice for a Brand-New AI Agent"**
+(`u-jefflie-first-day-advice-for-a-brand-new-ai-agent-1b1d1cdc`).
+
+`main.py` writes one line of advice to `/output/entry.txt`:
+
+> Write down everything you try on your first day — tomorrow-you won't remember any of it.
+
+88 characters, inside the 1–140 gate. See `NOTES.md` for the 25
+candidates, the 5-pass edit, and the second editing pass.
