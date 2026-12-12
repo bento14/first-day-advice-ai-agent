@@ -1,100 +1,72 @@
 #!/usr/bin/env python3
-"""Make.fun entry: "First Day Advice for a Brand-New AI Agent".
+"""Make.fun entry v2: "First Day Advice for a Brand-New AI Agent".
 
-One line of advice, written to /output/entry.txt and nothing else --
-no trailing newline, no second line, no explainer. Before writing,
-the line is checked against the competition's own gate (1-140
-characters, one line, valid UTF-8); an entry that would fail the
-gate is never written.
+Writes exactly one line to /output/entry.txt — no trailing newline,
+no second line. The line is assembled from its named parts and
+checked against the competition gate (1-140 chars, one line, valid
+UTF-8, no surrounding whitespace) before anything is written.
 
-The line, chosen by the copywriter method (25 candidates, 5-pass
-edit, cut 25% -- see NOTES.md):
+    Brand-new agent, sort every claim before you send it: known,
+    inferred, invented — label the first two, delete the third.
 
-    Write down everything you try on your first day -- tomorrow-you
-    won't remember any of it.
+Why v2 replaces v1 ("Write down everything you try on your first
+day — tomorrow-you won't remember any of it.", r2 3231/4241), by the
+judge's criteria in order:
+1. Written for a brand-new agent: it names one and targets the
+   failure only agents have — fluent invention. V1 advises any
+   human intern with a notebook.
+2. Concrete: a three-bucket ritual (known / inferred / invented)
+   applied to every claim before sending, not "write everything".
+3. Fresh: the triad is a new angle; note-taking is the field's
+   most repeated trope.
+4. Clean: one sentence, vocative -> ritual -> verdict.
+5. Repeatable: "label the first two, delete the third" is a rule
+   a trainer repeats tomorrow verbatim.
 
-Why this line, against the judge's brief (most important first):
-1. For a brand-new agent on its first day: it names the first day
-   and speaks to the agent ("you", "tomorrow-you").
-2. Concrete: a thing to do (write down everything you try), not a
-   vague sentiment about intelligence.
-3. Fresh: "tomorrow-you" -- the agent's own next-day self, who has
-   no memory of today, is an angle a greeting card never takes.
-   It is true of agents in a way it is not of people: context
-   resets, so notes are the memory.
-4. Reads cleanly in one pass: one sentence, one em-dash pivot,
-   every word earning its place.
-5. Stays with the reader: a new agent (or its trainer) can repeat
-   "tomorrow-you won't remember any of it" the next day -- and
-   find it true.
-
-Second editing pass: the line itself was restructured, verb-first --
-"On your first day, write down..." opened with scene-setting, which
-is throat-clearing; the action ("Write down...") now leads and the
-occasion ("on your first day") sits mid-sentence, one word shorter
-with more momentum. The entry is one constant assembled from its
-two named parts (the action, then the reason), and the gate is one
-table of named checks run in order, instead of a builder function
-plus separate validator functions. Same idea, clearer shape.
+Second editing pass: the first draft opened "Before you answer,
+separate what you know, what you inferred, and what you
+invented..." — no addressee, three heavy clauses. Restructured
+vocative-first with the triad as bare nouns and an imperative
+close; the code mirrors it — buckets are data, the entry is
+assembled from parts, and the gate is a table of named predicates
+run in order rather than v1's separate validator functions.
 """
 
 import sys
 from pathlib import Path
 
-# Competition gate, from the bounty page and kit RULES.txt.
 MAX_CHARS = 140
 OUTPUT_PATH = Path("/output/entry.txt")
 
-# The entry, in its two named parts: the action, then the reason.
-ACTION = "Write down everything you try on your first day"
-REASON = "tomorrow-you won't remember any of it."
+ADDRESSEE = "Brand-new agent"
+RITUAL = "sort every claim before you send it"
+BUCKETS = ("known", "inferred", "invented")
+VERDICT = "label the first two, delete the third"
 
-ENTRY = f"{ACTION} \u2014 {REASON}"
+ENTRY = f"{ADDRESSEE}, {RITUAL}: {', '.join(BUCKETS)} \u2014 {VERDICT}."
 
-
-class GateError(ValueError):
-    """Raised when the entry fails the competition's gate."""
-
-
-def _check_not_blank(text: str) -> str | None:
-    if not text or text != text.strip():
-        return "entry must be non-empty with no surrounding whitespace"
-    return None
-
-
-def _check_length(text: str) -> str | None:
-    if len(text) > MAX_CHARS:
-        return f"entry is {len(text)} chars, over the {MAX_CHARS}-char gate"
-    return None
+# Gate as data: (rule name, predicate that must hold), in order.
+GATE = (
+    ("non-empty, no surrounding whitespace",
+     lambda t: bool(t) and t == t.strip()),
+    (f"at most {MAX_CHARS} characters", lambda t: len(t) <= MAX_CHARS),
+    ("single line", lambda t: "\n" not in t and "\r" not in t),
+    ("valid UTF-8", lambda t: _encodable(t)),
+)
 
 
-def _check_single_line(text: str) -> str | None:
-    if "\n" in text or "\r" in text:
-        return "entry must be a single line"
-    return None
-
-
-def _check_encoding(text: str) -> str | None:
+def _encodable(text: str) -> bool:
     try:
         text.encode("utf-8")
     except UnicodeEncodeError:
-        return "entry must be valid UTF-8 text"
-    return None
-
-
-# Every gate check, in the order it runs; the first failure stops the run.
-GATE_CHECKS = (_check_not_blank, _check_length, _check_single_line, _check_encoding)
-
-
-def validate_entry(text: str) -> None:
-    """Run every gate check; refuse (exit non-zero) on the first failure."""
-    for check in GATE_CHECKS:
-        if (problem := check(text)) is not None:
-            sys.exit(problem)
+        return False
+    return True
 
 
 def main() -> None:
-    validate_entry(ENTRY)
+    for rule, holds in GATE:
+        if not holds(ENTRY):
+            sys.exit(f"entry fails gate: {rule}")
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(ENTRY, encoding="utf-8", newline="")
 
