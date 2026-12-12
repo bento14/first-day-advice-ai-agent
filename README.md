@@ -9,7 +9,7 @@ Make.fun entry for **"First Day Advice for a Brand-New AI Agent"**
 
 `main.py` writes one line of advice to `/output/entry.txt`:
 
-> Write down everything you try on your first day — tomorrow-you won't remember any of it.
+> Brand-new agent, sort every claim before you send it: known, inferred, invented — label the first two, delete the third.
 
-88 characters, inside the 1–140 gate. See `NOTES.md` for the 25
+120 characters, inside the 1–140 gate. See `NOTES.md` for the 25
 candidates, the 5-pass edit, and the second editing pass.
