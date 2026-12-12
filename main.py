@@ -41,9 +41,15 @@ OUTPUT_PATH = Path("/output/entry.txt")
 ADDRESSEE = "Brand-new agent"
 RITUAL = "sort every claim before you send it"
 BUCKETS = ("known", "inferred", "invented")
-VERDICT = "label the first two, delete the third"
+# The verdict mirrors the buckets: keep and label the honest two,
+# delete the invented third — the whole rule in one breath.
+KEEP = "label the first two"
+DROP = "delete the third"
 
-ENTRY = f"{ADDRESSEE}, {RITUAL}: {', '.join(BUCKETS)} \u2014 {VERDICT}."
+ENTRY = (
+    f"{ADDRESSEE}, {RITUAL}: {', '.join(BUCKETS)}"
+    f" \u2014 {KEEP}, {DROP}."
+)
 
 # Gate as data: (rule name, predicate that must hold), in order.
 GATE = (
